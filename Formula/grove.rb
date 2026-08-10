@@ -3,7 +3,7 @@ class Grove < Formula
   homepage "https://github.com/rovexo/grove"
   url "https://github.com/rovexo/grove/archive/refs/tags/v0.1.0.tar.gz"
   # sha256 is filled in at release time: shasum -a 256 on the tarball GitHub generates for the tag.
-  sha256 "d2e11adee0987f1ef5faf5f94b1b28722aabcf8f2fc6e6ea4258a846cc6c3e39"
+  sha256 "ed77acb2011eddbf158ed583b7723f442599d1bf79df9d29ab7a2c5e970cfa7e"
   license "MIT"
 
   # System tools grove shells out to. Homebrew is the right packager precisely because it can
@@ -13,10 +13,12 @@ class Grove < Formula
   depends_on :macos
 
   def install
-    libexec.install "lib", "templates", "docs"
-    bin.install "bin/grove"
-    # The binary resolves its lib/ relative to its own location, so point it at the real tree
-    # rather than the symlink Homebrew puts in bin/.
+    # bin/ and lib/ are internals — libexec keeps them off PATH while the wrapper below points at
+    # them. templates/ and docs/ are for humans, so they go where `brew --prefix grove` finds them:
+    # the config hint tells people to copy from exactly that path, and it has to be true.
+    libexec.install "bin", "lib"
+    prefix.install "templates", "docs"
+    # grove resolves lib/ from GROVE_PKG_DIR, so it works through Homebrew's symlink.
     (bin/"grove").write_env_script libexec/"bin/grove", GROVE_PKG_DIR: libexec
   end
 
